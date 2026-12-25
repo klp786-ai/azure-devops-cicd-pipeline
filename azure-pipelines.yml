@@ -1,0 +1,58 @@
+# Build and test -> deploy to dev -> wait for approval -> deploy to prod
+# "Deploy" is a practice step that runs on the agent. No Azure subscription needed.
+ 
+trigger:
+  branches:
+    include:
+      - main
+ 
+pool:
+  vmImage: ubuntu-latest
+ 
+stages:
+  - stage: Build
+    displayName: Build and test
+    jobs:
+      - job: build
+        steps:
+          - script: python -m unittest -v
+            displayName: Run tests
+          - task: CopyFiles@2
+            displayName: Collect app files
+            inputs:
+              Contents: |
+                app.py
+                deploy.py
+              TargetFolder: $(Build.ArtifactStagingDirectory)
+          - publish: $(Build.ArtifactStagingDirectory)
+            artifact: app
+ 
+  - stage: Dev
+    displayName: Deploy to dev
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: deploy_dev
+        environment: kalpana-dev
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: python deploy.py dev
+                  displayName: Deploy and check health
+                  workingDirectory: $(Pipeline.Workspace)/app
+ 
+  - stage: Prod
+    displayName: Deploy to prod
+    dependsOn: Dev
+    jobs:
+      - deployment: deploy_prod
+        environment: kalpana-prod   # the approval is set on this environment
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: python deploy.py prod
+                  displayName: Deploy and check health
+                  workingDirectory: $(Pipeline.Workspace)/app
+ 
