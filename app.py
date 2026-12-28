@@ -21,7 +21,7 @@ def home_page():
     return (
         "<!DOCTYPE html><title>CI/CD lab</title>"
         "<body style='font-family:sans-serif;text-align:center;margin-top:15vh'>"
-        "<h1>Hello from Kalpana's CI/CD pipeline</h1>"
+        "<h1>Welcome from Kalpana's CI/CD pipeline</h1>"
         f"<p>Version {info['version']}, running in {info['environment']}</p>"
         "<p><a href='/health'>Health check</a></p>"
     )
