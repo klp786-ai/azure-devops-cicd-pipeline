@@ -63,6 +63,7 @@ Expected last line:
 ```
 SUCCESS: version 1.1.0 is healthy in dev
 ```
+tested with GitHub actions
 
 ## Tools
 
